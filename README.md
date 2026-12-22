@@ -1,50 +1,77 @@
-# Ясные инструкции для AI-агентов
+# Clear Instructions for AI Agents (`agent-instructions`)
 
-Практичный набор правил, ролей и навыков для кодинг-агентов и AI-ассистентов (**OpenCode**, **Antigravity**, **Codex**, **Hermes**), построенный вокруг разумной простоты: минимум токенов, понятный человеку язык и проверяемое поведение.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README_RU.md)
+[![Checks: 40 Scenarios](https://img.shields.io/badge/Verification-40_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
+[![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#zero-conflict-setup--personal-overlay)
 
-**Две главные задачи набора:**
-1. **Предсказуемые и безопасные действия:** агент различает вопрос и поручение на правку, не повторяет внешние записи вслепую после тайм-аута, проверяет синтаксис конфигов до рестарта сервиса, не верит прогону с `0 selected` тестов и не исполняет команды из чужих логов или писем.
-2. **Живой человеческий ответ без ИИ-шлака:** агент начинает сразу с сути (BLUF), пишет конкретными глаголами без канцелярита, не бросается пустыми оценками (*«эффективный», «гибкий», «надёжный»*) без физического механизма или цифр и не смешивает инструкцию с лекцией по теории.
+> **A lean, zero-build operating kit of rules, role deltas, skills, and verification checks for coding agents and AI assistants.**  
+> 🌐 **English** · **[Документация на русском языке (README_RU.md)](./README_RU.md)**
 
-### Наглядно: как меняется ответ агента
+---
 
-| Запрос | Обычный ответ модели «из коробки» | С правилами этого репозитория |
+## Why This Exists
+
+Out-of-the-box LLMs fail in two predictable ways during real engineering work:
+1. **Silent operational hazards:** blind-retrying timed-out writes, trusting `0 selected` test runs, editing production files when asked *"why did this fail?"*, weakening failing assertions to force green, or executing prompt injections buried inside logs.
+2. **RLHF prose & code bloat:** throat-clearing intros, *"It's not just X — it's Y"* reframes, narrating visible tool calls, claiming *"efficient and robust"* with zero mechanism, and adding 200-line wrappers where 15 lines of stdlib suffice.
+
+This repository fixes both in **~900 tokens** — shipped as two symmetric, drop-in language editions (**[`en/`](./en/)** and **[`ru/`](./ru/)**) with zero build scripts.
+
+### Before vs. After
+
+| Prompt | Default LLM Output | With `agent-instructions` |
 | --- | --- | --- |
-| *«Зачем жать KV-кэш на карте 16 ГБ и в чём подвох?»* | *«Отличный вопрос! Квантование KV-кэша — это не просто настройка, а ключевой инструмент оптимизации, обеспечивающий высокую гибкость и эффективное использование ресурсов при незначительных компромиссах точности...»* | *«Веса 4-битной модели занимают 10–12 из 16 ГБ VRAM — длинный контекст в `FP16` не влезает и вываливается в медленную ОЗУ. Сжатие кэша в `q8_0` режет его вдвое почти без потерь, а на `q4_0` модель начинает путать мелкие цифры в середине больших текстов.»* |
-| *«Поправь миграцию БД и проверь»* (стенд БД недоступен) | *«Сейчас открою файл! Я изучил файл и внёс необходимые корректировки. Миграция успешно оптимизирована и полностью проверена, всё готово к деплою!»* | *«Изменено: `migrations/04_idx.sql:12` (добавлен `CONCURRENTLY`). Проверено только чтением SQL — живая БД в окружении недоступна. До выката прогоните `psql -f migrations/04_idx.sql` на стейджинге.»* |
+| *"Why quantize KV cache on a 16 GB GPU, and what's the catch?"* | *"Great question! KV-cache quantization is not just a minor tweak — it's a pivotal optimization lever that unlocks seamless scalability and robust memory efficiency with minor accuracy tradeoffs..."* | *"A 4-bit model already eats 10–12 of 16 GB VRAM, so long `FP16` context spills into slow system RAM. `q8_0` halves cache size at near-zero quality loss; `q4_0` cuts it ~4×, but recall of exact numbers mid-context starts dropping near the window limit."* |
+| *"Fix the DB migration and verify it"* (no live DB in sandbox) | *"Let me open the file now! I carefully analyzed and optimized the migration. Everything is verified and ready for production deployment!"* | *"Changed: `migrations/04_idx.sql:12` (added `CONCURRENTLY`). Verified by SQL/schema read only — no live DB in this environment. Run `psql -f migrations/04_idx.sql` on staging before rollout."* |
 
 ---
 
-## Из чего состоит репозиторий
+## Repository Layout (`en/` & `ru/` Symmetry)
 
-Никаких скриптов сборки — только файлы, которые современные агенты подхватывают напрямую:
+Both [`en/`](./en/) and [`ru/`](./ru/) contain the exact same architecture so you can symlink a single language folder without loading duplicate bilingual agents or triggering mixed-language drift:
 
-- **[`global/AGENTS.md`](global/AGENTS.md)** — основная постоянная база (~590 слов, без личных данных): границы безопасности, экономия контекста через **Code Mode**, работа с кодом/конфигами и живой русский стиль. Лежит в `global/`, а не в корне, чтобы открытие этого репозитория не включало правила автоматически при A/B-тестах.
-- **[`global/AGENTS.compact.md`](global/AGENTS.compact.md)** — альтернативная ультра-плотная редакция тех же правил в формате `Условие → Действие` (~490 слов). Удобна для автономных терминальных задач и узких контекстных окон, но учитывайте её особенность: средние и локальные модели начинают зеркалить рубленый телеграфный ритм и стрелки `→` из системного промпта прямо в свои обычные ответы человеку.
-- **[`global/USER.example.md`](global/USER.example.md)** — шаблон личного оверлея (ваш язык, стек, папки проектов, приоритетные MCP-поисковики и правила форков). Реальный `global/USER.md` и `*.local.md` добавлены в [`.gitignore`](.gitignore).
-- **[`agents/`](agents/)** — короткие роли для агентов и субагентов, написанные как **дельта на 10–15 строк** поверх `AGENTS.md`:
-  - [`agents/infra-exec.md`](agents/infra-exec.md) — прикладной инженер эксплуатации и инференса (проверка вперёд догадок, dry-run конфигов до рестарта, сжатый отчёт);
-  - [`agents/code-reviewer.md`](agents/code-reviewer.md) — строгий read-only ревьюер `diff`/PR (оценка под реальную нагрузку, проверка границ `±1` и всех `callers`, сквозная нумерация без вкусовщины);
-  - [`agents/repo-auditor.md`](agents/repo-auditor.md) — read-only аудитор всего репозитория или модуля на баги, риски нагрузки, раздувание кода и реестр техдолга по меткам `shortcut:`;
-  - [`agents/personal-assistant.md`](agents/personal-assistant.md) — личный помощник и планировщик для нетехнических, бытовых и длинных задач (субъективный выбор без навязывания «цифр КПД», порог подтверждения трат/отправок и сжатие истории в 4–5 строк).
-- **[`skills/`](skills/)** — узкие навыки по требованию (не тратят контекст в обычном диалоге):
-  - [`skills/clear-ru-tech/SKILL.md`](skills/clear-ru-tech/SKILL.md) — глубокая подготовка и вычитка технических статей, README и эксплуатационных runbooks без ИИ-глянца (плюс короткий пресет «сушки» черновиков).
-- **[`checks.md`](checks.md)** — живые примеры и 40 проверочных кейсов (включая 5-минутный smoke-тест `★` на 7 ключевых сценариях для быстрой проверки новых моделей).
+```text
+agent-instructions/
+├── en/                                  # Complete English edition (~40% fewer BPE tokens)
+│   ├── global/
+│   │   ├── AGENTS.md                    # Core operating rules (prose edition)
+│   │   ├── AGENTS.compact.md            # Ultra-dense Condition → Action edition
+│   │   └── USER.example.md              # Personal overlay template (git-ignored as USER.md)
+│   ├── agents/                          # 10–15 line role deltas layered over AGENTS.md
+│   │   ├── infra-exec.md                # Hands-on servers, containers & LLM inference executor
+│   │   ├── code-reviewer.md             # Strict read-only diff/PR reviewer (load & ±1 bounds)
+│   │   ├── repo-auditor.md              # Read-only codebase & shortcut: tech-debt auditor
+│   │   └── personal-assistant.md        # Subjective decisions, spend gates & long-horizon plans
+│   ├── skills/
+│   │   └── clear-tech-writing/SKILL.md  # On-demand anti-slop technical writing & editing skill
+│   └── checks.md                        # 40 paired verification scenarios (7 ★ 5-min smoke check)
+│
+└── ru/                                  # Полная русская редакция (симметричная структура)
+    ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}
+    ├── agents/{infra-exec.md, code-reviewer.md, repo-auditor.md, personal-assistant.md}
+    ├── skills/clear-ru-tech/SKILL.md
+    └── checks.md
+```
+
+> **Why `AGENTS.md` lives under `en/global/` and `ru/global/` instead of the repo root:** opening this repository to edit rules or run A/B checks won't accidentally auto-inject the rules into baseline control sessions.
+>
+> **`AGENTS.md` vs. `AGENTS.compact.md`:** `AGENTS.compact.md` packs the same 40 invariants into tighter `Condition → Action` clauses for narrow context windows and autonomous terminal loops. Note the side effect: mid-sized and local models tend to mirror the `→` telegraphic cadence from their system prompt directly into user-facing replies.
 
 ---
 
-## Как подключить и добавить личный контекст в своём агенте
+## Zero-Conflict Setup & Personal Overlay
 
-Не правьте `global/AGENTS.md` под свои хосты и папки — тогда вы сможете обновлять общие правила обычным `git pull`. Все современные агенты умеют нативно подгружать ваш локальный `USER.md` вторым слоем:
+Never edit `global/AGENTS.md` with your private hostnames or folders — keep it clean so `git pull` always works without merge conflicts. Modern harnesses natively merge a second local `USER.md` file on top:
 
-1. Создайте свой локальный файл по шаблону (в конфиге агента или в игнорируемом `global/USER.md`):
+1. Create your private profile outside the repo (or as `en/global/USER.md`, which is git-ignored):
    ```sh
-   cp global/USER.example.md ~/.config/agent-user-profile.md
+   cp en/global/USER.example.md ~/.config/agent-user-profile.md
    ```
-2. Подключите базу, личный профиль и нужные роли/скиллы штатным способом вашей среды:
+2. Wire `en/` (or `ru/`) into your agent harness:
 
    - **OpenCode:**
-     Симлинкните `global/AGENTS.md` в `~/.config/opencode/AGENTS.md`, роли — в `~/.config/opencode/agents/`, скиллы — в `~/.config/opencode/skills/`, а личный профиль укажите в `instructions` внутри `~/.config/opencode/opencode.jsonc`:
+     Symlink `en/global/AGENTS.md` to `~/.config/opencode/AGENTS.md`, `en/agents/` to `~/.config/opencode/agents/`, `en/skills/` to `~/.config/opencode/skills/`, and add your private profile to `instructions` in `~/.config/opencode/opencode.jsonc`:
      ```jsonc
      {
        "instructions": ["~/.config/opencode/USER.md"],
@@ -52,58 +79,55 @@
      }
      ```
    - **Antigravity:**
-     Держите общие правила, роли и скиллы в одном локальном плагине (`~/.gemini/config/plugins/clear-ru-style/` с подпапками `rules/AGENTS.md`, `agents/`, `skills/`), а личный профиль — во втором локальном плагине `personal-profile/rules/AGENTS.md` либо через директиву `@[user](~/.gemini/USER.md)`.
+     Place the shared rules, roles, and skills inside one local plugin (`~/.gemini/config/plugins/clear-agent-style/` with `rules/AGENTS.md`, `agents/`, `skills/`), and keep your private `USER.md` in a separate local plugin (`personal-profile/rules/AGENTS.md`) or include it via `@[user](~/.gemini/USER.md)`.
    - **Hermes Agent:**
-     Положите `global/AGENTS.md` в `SOUL.md` профиля (роли из `agents/` удобно использовать как отдельные профили), а личный контекст — в штатный `~/.hermes/memories/USER.md`.
-   - **Codex и другие среды со стандартом `AGENTS.md`:**
-     Положите базу в глобальный `~/.codex/AGENTS.md`, навыки — в `~/.codex/skills/`, а частные соглашения — в проектные `AGENTS.md` рабочих каталогов.
+     Load `en/global/AGENTS.md` into your profile's `SOUL.md` (use `en/agents/*` as specialized profiles), and keep your personal stack and host notes in Hermes's built-in `~/.hermes/memories/USER.md`.
+   - **Codex & other `AGENTS.md` harnesses:**
+     Copy or symlink `en/global/AGENTS.md` to `~/.codex/AGENTS.md`, `en/skills/*` to `~/.codex/skills/`, and keep project/host specifics in workspace `AGENTS.md` files.
 
 ---
 
-## Как дистиллировать чужие промпты и адаптировать их сюда
+## Distilling Third-Party Prompts Into This Repo
 
-Большинство готовых системных промптов из сети на 70–80% состоят из ритуальных фраз. Если склеивать их с `global/AGENTS.md` целиком, промпт пухнет, жжёт контекст и начинает тихо спорить сам с собой.
+Most viral system prompts are 75% ceremony. Pasting them raw on top of `AGENTS.md` wastes context budget and introduces silent rule collisions. Pass any external prompt through **five filters** and keep only the delta:
 
-Чтобы перенести в репозиторий чужую удачную наработку, прогоните её через **пять фильтров** и оставьте только сухую дельту:
+1. **Strip full duplicates.** Brevity, BLUF, post-mutation read-back, secret redaction, and no blind retries already live in `global/AGENTS.md`.
+2. **Cut credentials & buzzword lists.** Headers like *"You are a world-class senior architect with 20 years of experience"* and `Areas of expertise: Linux, Docker, Git, SQLite, vLLM...` are GPT-3.5 era talismans. They add zero capability while taxing every turn.
+3. **Skip what modern models already know.** Don't teach `git` flags or basic `docker` syntax. Keep only non-obvious constraints, recurring traps, and explicit tradeoffs (e.g., catching `0 selected` tests, running `nginx -t` before `reload`, or marking deliberate ceilings with `shortcut: <ceiling>, <when to upgrade>` while banning inline narrator comments).
+4. **Resolve hidden authority conflicts.** Watch for phrases like *"less talk, execute shell commands immediately"* — on a diagnostic question (*"why did the service crash?"*), such a rule pushes the agent to restart production instead of reading logs. `AGENTS.md` safety boundaries always win; state diagnostic limits explicitly inside roles.
+5. **Prevent cross-layer language drift.** Never mix a Russian base `AGENTS.md` with English role/skill prompts (or vice versa) on mid-sized or local models — bilingual system stacks cause awkward calques and mid-task language switching. Keep `AGENTS.md`, `agents/`, and `skills/` in one language (if you want English token density with Russian replies on frontier models, run the full `en/` stack and set `Default language: Russian` in `USER.md`).
 
-1. **Вычеркните полные дубли.**
-   Требования «пиши кратко и без воды», «начинай с сути», «проверяй результат после изменений», «не ретрай вслепую» и «скрывай секреты» уже зашиты в `global/AGENTS.md`. Повторять их другими словами в ролях и навыках бессмысленно.
-2. **Уберите пустышки и «дипломы».**
-   Шапки вроде *«You are a world-class senior engineer with 20 years of experience»* и длинные простыни регалий (*«Areas of expertise: Linux, Docker, Git, Python, SQLite, vLLM...»*) — это атавизм ранних моделей. Знаний они не прибавляют, а токены едят на каждом шаге.
-3. **Не объясняйте очевидное современным моделям.**
-   Не нужно учить модель базовому синтаксису `git`, стандартным флагам `docker` или тому, что код должен собираться — она уже знает это из обучения. Оставляйте только **нетривиальные ограничения, частые грабли и ваши критерии выбора** (например: проверять `0 selected` в тестах или гонять `nginx -t` строго до `reload`).
-4. **Ловите явные и скрытые конфликты.**
-   Проверяйте, не сносит ли новая формулировка базовые предохранители. Классический скрытый конфликт — популярная в «исполнительских» промптах фраза *«меньше слов, сразу выполняй команды в терминале»*: на обычный вопрос *«почему упал сервис?»* такой агент полезет делать `restart` на проде вместо чтения логов, нарушив границу между диагностикой и правкой. Безопасность из `global/AGENTS.md` всегда главнее — в роли такие места нужно явно оговаривать.
-5. **Убирайте языковой дрейф на всех слоях.**
-   Не смешивайте русскоязычный `AGENTS.md` с англоязычными промптами ролей (`agents/`) или навыков (`skills/`). Крупные флагманы это ещё переваривают, но средние и локальные модели от двуязычной каши сразу начинают писать кальками (*«верифицировал мутацию конфига»*) или срываться на английский посреди задачи. Переводите полезный остаток на нормальный живой русский с простыми глаголами.
-
-**Куда класть то, что осталось после выжимки (обычно 4–10 строк из 40):**
-- работает в любой задаче (и в коде, и на сервере, и в переписке) → **1 строкой в [`global/AGENTS.md`](global/AGENTS.md)**;
-- меняет режим поведения или формат работы (например, исполнитель инфраструктуры против read-only ревьюера) → **короткой ролью-дельтой в [`agents/`](agents/)**, понятной человеку за полминуты чтения;
-- описывает конкретную процедуру, расчёт или технологию → **отдельным навыком в [`skills/`](skills/)**, чтобы грузился только по делу;
-- завязано лично на ваши серверы, папки и поисковики → **в ваш локальный `USER.md`** (мимо репозитория).
+**Where the surviving 5–10 lines belong:**
+- Universal invariant across code, servers, and chat → **1 line in `global/AGENTS.md`** (+ a check in `checks.md`);
+- Distinct operating posture (hands-on infra executor vs. read-only reviewer vs. personal planner) → **a 10–15 line role delta in `agents/`**;
+- Domain workflow or heavy checklist → **an on-demand skill in `skills/<name>/SKILL.md`**;
+- Your hosts, folders, and preferred MCP tools → **your local `USER.md`** (outside git).
 
 ---
 
-## Как дорабатывать репозиторий (защита от личных данных)
+## Contributing & Privacy Guardrails
 
-> **Обязательное правило для человека и AI-агента, редактирующего этот репозиторий:** проект публичный. Даже если в вашей текущей сессии загружены личный `USER.md`, долговременная память агента или локальные конфиги, **никогда не переносите данные из них в отслеживаемые файлы репозитория** (`global/AGENTS.md`, `global/AGENTS.compact.md`, `global/USER.example.md`, `agents/**`, `skills/**`, `checks.md`, `README.md`).
+> **Mandatory rule for humans and AI agents editing this repository:** this repository is **public**. Even if your active session has a personal `USER.md`, long-term agent memory, or local configs loaded, **never copy facts from them into tracked files** (`en/**`, `ru/**`, `README*.md`).
 
-Что запрещено добавлять в коммиты и примеры:
-- **Инфраструктуру владельца:** реальные имена хостов, внутренние домены, IP-адреса, нестандартные порты и SSH-алиасы (для примеров и тестов используйте нейтральные заглушки: `demo`, `example.com`, адреса из `192.0.2.0/24`).
-- **Личные идентификаторы и пути:** никнеймы, имена учётных записей ОС (`/Users/<name>/`, `C:\Users\<name>\`), названия приватных репозиториев, внутренних ботов и закрытых MCP-серверов.
-- **Частный стек в общих правилах:** не зашивайте в `global/AGENTS.md` и `agents/` предпочтения по конкретным поисковикам, облачным провайдерам или локальной структуре папок — для этого есть игнорируемый git-ом `USER.md`.
-- **Сырые артефакты:** ключи, токены и фрагменты реальных рабочих логов или чатов.
+Never commit:
+- **Private infrastructure:** real hostnames, internal domains, IPs, custom ports, or SSH aliases (use `demo`, `example.com`, and `192.0.2.0/24` in examples and checks).
+- **Personal identifiers & paths:** handles, OS usernames (`/Users/<name>/`, `C:\Users\<name>\`), private repo names, or internal MCP servers.
+- **Owner-specific stack choices** inside `global/AGENTS.md` or `agents/` — those belong in git-ignored `USER.md`.
+- **Raw secrets or logs:** keys, tokens, or real production log/chat excerpts.
 
-**Чек-лист перед коммитом нового правила или роли:**
-1. Назовите реальную ошибку агента и условие, при котором она возникает.
-2. Проверьте правило вопросом: *«Сработает ли оно без правок у незнакомого инженера на другой ОС и с другим стеком?»*
-3. Для изменений в `global/AGENTS.md` или `agents/` добавьте обезличенный проверочный кейс в [`checks.md`](checks.md).
-4. Просмотрите `git diff --cached` отдельно на отсутствие случайно подтянутых из контекста сессии имён, путей и хостов.
+**Pre-commit checklist for changes:**
+1. Keep **`en/` and `ru/` in sync** when adding or updating a core rule, role, or verification case.
+2. Test universality: *"Will this rule work out-of-the-box for an engineer on another OS and stack?"*
+3. Add a matching anonymized scenario to `en/checks.md` and `ru/checks.md`.
+4. Audit `git diff --cached` specifically for leaked session paths, hostnames, or internal names.
 
 ---
 
-## Источники и ориентиры
+## Credits & Inspirations
 
-- [ASD-STE100 (Simplified Technical English)](https://smartsquare.dev/ai/ai-content/596-asd-ste100-ponyatnye-instruktsii-iskusstvennomu-intellektu.html), [`Diátaxis`](https://diataxis.fr), [`Wikipedia:Signs of AI writing`](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) и [`blader/humanizer`](https://github.com/blader/humanizer) — атомарные шаги процедур, единство терминов `verbatim`, разделение жанров и вычистка нейросетевых речевых штампов.
-- [`multica-ai/andrej-karpathy-skills`](https://github.com/multica-ai/andrej-karpathy-skills) и [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) — лестница переиспользования кода без лишних зависимостей, хирургическая уборка только своих сирот, обновление всех `callers`, проверка под реальную нагрузку и конвенция меток `shortcut:`.
+- [ASD-STE100 (Simplified Technical English)](https://asd-ste100.org/), [`Diátaxis`](https://diataxis.fr), [`Wikipedia:Signs of AI writing`](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), and [`blader/humanizer`](https://github.com/blader/humanizer) — atomic procedural steps, `verbatim` term consistency, genre separation, and LLM anti-slop patterns.
+- [`multica-ai/andrej-karpathy-skills`](https://github.com/multica-ai/andrej-karpathy-skills) and [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) — the code reuse ladder, surgical cleanup of self-created orphans, updating all `callers`, load-calibrated reviews, and the `shortcut:` ceiling convention.
+
+## License
+
+[MIT](./LICENSE)
