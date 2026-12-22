@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README_RU.md)
-[![Checks: 40 Scenarios](https://img.shields.io/badge/Verification-40_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
+[![Checks: 42 Scenarios](https://img.shields.io/badge/Verification-42_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
 [![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#zero-conflict-setup--personal-overlay)
 
 > **A lean, zero-build operating kit of rules, role deltas, skills, and verification checks for coding agents and AI assistants.**  
@@ -43,14 +43,15 @@ agent-instructions/
 │   │   ├── code-reviewer.md             # Strict read-only diff/PR reviewer (load & ±1 bounds)
 │   │   ├── repo-auditor.md              # Read-only codebase & shortcut: tech-debt auditor
 │   │   └── personal-assistant.md        # Subjective decisions, spend gates & long-horizon plans
-│   ├── skills/
-│   │   └── clear-tech-writing/SKILL.md  # On-demand anti-slop technical writing & editing skill
-│   └── checks.md                        # 40 paired verification scenarios (7 ★ 5-min smoke check)
+│   ├── skills/                          # On-demand domain & writing skills (0 idle tokens)
+│   │   ├── clear-tech-writing/SKILL.md  # Anti-slop technical writing & editing skill
+│   │   └── netops-sot/SKILL.md          # L2/L3 network discovery, R0–R4 gates & IPAM/SOT hygiene
+│   └── checks.md                        # 42 paired verification scenarios (7 ★ 5-min smoke check)
 │
 └── ru/                                  # Полная русская редакция (симметричная структура)
     ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}
     ├── agents/{infra-exec.md, code-reviewer.md, repo-auditor.md, personal-assistant.md}
-    ├── skills/clear-ru-tech/SKILL.md
+    ├── skills/{clear-ru-tech/SKILL.md, netops-sot/SKILL.md}
     └── checks.md
 ```
 
