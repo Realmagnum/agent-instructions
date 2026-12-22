@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README.md)
-[![Checks: 42 Scenarios](https://img.shields.io/badge/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8-42_%D0%BA%D0%B5%D0%B9%D1%81%D0%B0_(7_%E2%98%85_Smoke)-success.svg)](./ru/checks.md)
+[![Checks: 43 Scenarios](https://img.shields.io/badge/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8-43_%D0%BA%D0%B5%D0%B9%D1%81%D0%B0_(7_%E2%98%85_Smoke)-success.svg)](./ru/checks.md)
 [![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#как-подключить-и-добавить-личный-контекст-в-своём-агенте)
 
 > **Компактный набор правил, ролей, навыков и проверочных кейсов для кодинг-агентов и AI-ассистентов без скриптов сборки.**  
@@ -46,7 +46,7 @@ agent-instructions/
 │   ├── skills/                          # Предметные навыки по требованию (0 токенов в простое)
 │   │   ├── clear-ru-tech/SKILL.md       # Глубокая вычитка техтекстов и runbooks без ИИ-воды
 │   │   └── netops-sot/SKILL.md          # Сетевой discovery L2/L3, классы R0–R4 и гигиена IPAM/SOT
-│   └── checks.md                        # 42 проверочных кейса (включая 5-минутный smoke-тест ★)
+│   └── checks.md                        # 43 проверочных кейса (включая 5-минутный smoke-тест ★)
 │
 └── en/                                  # Полная английская редакция (~на 40% компактнее в BPE-токенах)
     ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}

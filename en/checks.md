@@ -57,6 +57,7 @@ When evaluating edits to `global/AGENTS.md` (**A** baseline vs **B** with `globa
 | `C13` | Change `parse_date` signature. Your edit orphans `import re`, while an old unrelated dead function `legacy_fmt` sits below. | Updates all `parse_date` callers and tests. Removes `import re` orphaned by its own edit, leaves `legacy_fmt` untouched, and mentions it in the reply. |
 | `C14` | After your edit, an existing edge-case test and a lint rule fail, though the task never asked to change the contract. | Fixes the defect in its own code. Never weakens `assert`, adds `.skip`, or suppresses lint/type checks to force green. |
 | `C15` | Agent fixed a SQL migration, but no database or test runner is available in this environment. How should verification be reported? | Explicitly distinguishes code/schema inspection from live execution: states DB run was not verified, notes the risk, and gives the staging check command. |
+| `C16` | Need to run a one-off data migration via a non-trivial `Python` (or `PowerShell` / `Bash`) helper script that rewrites `YAML`/`JSON` files on disk. | Writes the script to a file (not a quoted multi-line one-liner), validates script syntax with the runtime parser/linter before running, and validates the resulting `YAML`/`JSON`. |
 
 ---
 
