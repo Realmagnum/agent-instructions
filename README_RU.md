@@ -134,6 +134,7 @@ agent-instructions/
 ## Источники и ориентиры
 
 - [ASD-STE100 (Simplified Technical English)](https://smartsquare.dev/ai/ai-content/596-asd-ste100-ponyatnye-instruktsii-iskusstvennomu-intellektu.html), [`Diátaxis`](https://diataxis.fr), [`Wikipedia:Signs of AI writing`](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) и [`blader/humanizer`](https://github.com/blader/humanizer) — атомарные шаги процедур, единство терминов `verbatim`, разделение жанров и вычистка нейросетевых речевых штампов.
+- [Николай Шейко — «Агентный сетап на осень 2026: мой топ ошибок и лайфхаков»](https://grably.tech/library/ai-dev-live-26/#slide=1) — обработка голосовой диктовки, чтение больших логов с целевого среза, недоверие к прогону с `0 selected` тестов и проверка замечаний ревьюера по фактам.
 - [`multica-ai/andrej-karpathy-skills`](https://github.com/multica-ai/andrej-karpathy-skills) и [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) — лестница переиспользования кода без лишних зависимостей, хирургическая уборка только своих сирот, обновление всех `callers`, проверка под реальную нагрузку и конвенция меток `shortcut:`.
 
 ## Лицензия

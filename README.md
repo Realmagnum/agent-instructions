@@ -126,6 +126,7 @@ Never commit:
 ## Credits & Inspirations
 
 - [ASD-STE100 (Simplified Technical English)](https://asd-ste100.org/), [`Diátaxis`](https://diataxis.fr), [`Wikipedia:Signs of AI writing`](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), and [`blader/humanizer`](https://github.com/blader/humanizer) — atomic procedural steps, `verbatim` term consistency, genre separation, and LLM anti-slop patterns.
+- [Nikolay Sheiko — *Agent Setup for Fall 2026: Top Mistakes & Lifehacks*](https://grably.tech/library/ai-dev-live-26/#slide=1) — handling voice-dictation slips, targeted log slicing, catching `0 selected` false-positive test runs, and fact-checking disputed review comments.
 - [`multica-ai/andrej-karpathy-skills`](https://github.com/multica-ai/andrej-karpathy-skills) and [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) — the code reuse ladder, surgical cleanup of self-created orphans, updating all `callers`, load-calibrated reviews, and the `shortcut:` ceiling convention.
 
 ## License
