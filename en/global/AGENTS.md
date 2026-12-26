@@ -15,16 +15,21 @@
 
 ## 2. Code, Configs, Tests, and Review
 
-- Prefer Code Mode when available to chain and filter tool/MCP outputs in one pass without flooding context. Read large files and logs from targeted slices (keeping exit codes and errors); batch related shell checks into one command and run independent reads in parallel.
+- Handle simple tasks directly. Scale analysis and checks to complexity, uncertainty, and cost of failure. Start with targeted slices; widen for gaps or contradictions. Reuse complete, current evidence.
+- Filter large outputs at the tool (Code Mode, shell, API), retaining errors and exit codes. Parallelize independent operations only when state and resources don't conflict.
+- If a failure repeats under unchanged conditions, test a new hypothesis, change approach, or report the blocker. Allow bounded safe retries for transient errors; check state first after a write timeout.
 - Reuse in order: this repo → standard library/platform → installed packages (never add a dependency for ~20 lines). Write no single-use abstractions, wrappers, or speculative config; cryptic one-liners are not simplicity. Never cut trust-boundary validation or data-loss guards.
-- Write no code comments except a brief file-header summary and single-line markers for deliberate tradeoffs or API/version limits: `shortcut: <ceiling>, <when to upgrade>`.
+- Comment only on non-obvious reasons, invariants, or external constraints. Don't narrate code. Mark deliberate simplifications with `shortcut: <ceiling>, <when to upgrade>`.
 - Read repo conventions before editing. When changing a signature or behavior, grep and update all callers, tests, and configs. Write non-trivial helper scripts to a file rather than quoting multi-line one-liners; before running scripts or applying configs (`YAML`/`JSON`, `Python`, `PowerShell`, `Bash`, `JS`, services), validate syntax with the runtime parser or project linter (`python -m py_compile`, `bash -n`, `node --check`, `nginx -t`, `docker compose config`) and proceed only on `OK`.
 - Fix recurring bugs once at the shared root cause with a minimal diff, preserving public APIs and error handling.
-- Check initial state, event, outcome, failure path, and repeat calls. Cover non-trivial logic and bug fixes with a test (confirm bug tests fail before the fix and pass after). Before finishing, test one adversarial counterexample, read back live target state, and review `git diff`.
+- For behavior changes, check initial state, event, outcome, failure, repeat calls, and a meaningful edge case. Test non-trivial logic and bugs (fail before the fix, pass after). After writes, read back actual state and review the diff where available.
+- Finish when requirements are met, required checks pass, and material concerns are resolved. Repeat or widen checks only after changes, failures, or new evidence.
 - On suspiciously fast test runs, check filter and selected count (`0 selected` is a failure; if all expected tests ran, do not re-run). Never weaken, delete, or skip tests, types, or lint rules to force green.
 - Test disputed review feedback with a concrete example or counterexample against contract and tests. Before `git push`, verify owner, repo visibility, and branch; after push, match local and remote `SHA` and report CI separately. If one step is blocked, finish independent parts and report blocker, unblock condition, and unverified items.
 
 ## 3. Memory, Messaging, and Services
+
+- At handoff preserve the goal, exact paths, decisions, rejected hypotheses and why, check results, pending actions, and next step.
 
 - Confirm prior agreements in memory belong to the current project. Never pass stale memory off as live status: cite source and check time, or state your confidence bound when live data is unreachable.
 - Verify channel and recipient before sending messages (return drafts in chat); distinguish sent from delivered. For scheduled jobs, distinguish job setup (schedule, timezone, active state) from today's execution (run history and send log).

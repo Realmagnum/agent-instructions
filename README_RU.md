@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README.md)
-[![Checks: 43 Scenarios](https://img.shields.io/badge/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8-43_%D0%BA%D0%B5%D0%B9%D1%81%D0%B0_(7_%E2%98%85_Smoke)-success.svg)](./ru/checks.md)
+[![Проверки: 59 кейсов](https://img.shields.io/badge/Проверки-59_кейсов_(7_%E2%98%85_Smoke)-success.svg)](./ru/checks.md)
 [![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#как-подключить-и-добавить-личный-контекст-в-своём-агенте)
 
 > **Компактный набор правил, ролей, навыков и проверочных кейсов для кодинг-агентов и AI-ассистентов без скриптов сборки.**  
@@ -45,13 +45,19 @@ agent-instructions/
 │   │   └── personal-assistant.md        # Личный помощник (субъективный выбор, порог трат, сводки)
 │   ├── skills/                          # Предметные навыки по требованию (0 токенов в простое)
 │   │   ├── clear-ru-tech/SKILL.md       # Глубокая вычитка техтекстов и runbooks без ИИ-воды
-│   │   └── netops-sot/SKILL.md          # Сетевой discovery L2/L3, классы R0–R4 и гигиена IPAM/SOT
-│   └── checks.md                        # 43 проверочных кейса (включая 5-минутный smoke-тест ★)
+│   │   ├── netops-sot/SKILL.md          # Сетевой discovery L2/L3, классы R0–R4 и гигиена IPAM/SOT
+│   │   ├── context-handoff/SKILL.md     # Передача и возобновление работы
+│   │   └── focused-research/SKILL.md    # Поиск и проверка технических сведений
+│   ├── prompts/runtime-reminders.md     # Подсказки по событиям
+│   ├── evaluation.md                    # Сравнение качества и затрат
+│   └── checks.md                        # 59 кейсов (7 со знаком ★ для smoke-теста)
 │
 └── en/                                  # Полная английская редакция (~на 40% компактнее в BPE-токенах)
     ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}
     ├── agents/{infra-exec.md, code-reviewer.md, repo-auditor.md, personal-assistant.md}
-    ├── skills/{clear-tech-writing/SKILL.md, netops-sot/SKILL.md}
+    ├── skills/{clear-tech-writing,netops-sot,context-handoff,focused-research}/SKILL.md
+    ├── prompts/runtime-reminders.md
+    ├── evaluation.md
     └── checks.md
 ```
 
@@ -63,6 +69,8 @@ agent-instructions/
 ---
 
 ## Как подключить и добавить личный контекст в своём агенте
+
+Для передачи работы подключите [context-handoff](ru/skills/context-handoff/SKILL.md), для сверки источников — [focused-research](ru/skills/focused-research/SKILL.md). Отдельные [подсказки](ru/prompts/runtime-reminders.md) отправляйте вручную или через обработчики среды: сам Markdown события не отслеживает. Сравнивайте редакции на своей модели по [методике](ru/evaluation.md). Засчитывайте экономию только при сохранении качества и обязательных проверок.
 
 Не редактируйте `AGENTS.md` под свои хосты и папки — так вы сможете обновлять репозиторий обычным `git pull`. Все современные агенты умеют нативно подгружать ваш локальный `USER.md` вторым слоем:
 
@@ -100,7 +108,7 @@ agent-instructions/
 2. **Уберите пустышки и «дипломы».**
    Шапки вроде *«You are a world-class senior engineer with 20 years of experience»* и простыни регалий (*«Areas of expertise: Linux, Docker, Git, Python, SQLite, vLLM...»*) — атавизм ранних моделей. Знаний они не прибавляют, а токены едят на каждом шаге.
 3. **Не объясняйте очевидное современным моделям.**
-   Не нужно учить модель базовому синтаксису `git` или стандартным флагам `docker` — она знает их из обучения. Оставляйте только **нетривиальные ограничения, частые грабли и ваши критерии выбора** (например: проверять `0 selected` в тестах, гонять `nginx -t` строго до `reload`, помечать осознанные компромиссы строкой `shortcut: <лимит>, <условие переделки>` при запрете остальных построчных комментариев).
+   Не нужно учить модель базовому синтаксису `git` или стандартным флагам `docker`. Оставляйте только **нетривиальные ограничения, частые грабли и ваши критерии выбора** (например: проверять `0 selected` в тестах, гонять `nginx -t` строго до `reload`, помечать осознанные компромиссы строкой `shortcut: <лимит>, <условие пересмотра>` вместо пересказа кода).
 4. **Ловите явные и скрытые конфликты.**
    Проверяйте, не сносит ли новая формулировка базовые предохранители. Классический скрытый конфликт — фраза *«меньше слов, сразу выполняй команды в терминале»*: на обычный вопрос *«почему упал сервис?»* такой агент полезет делать `restart` на проде вместо чтения логов, нарушив границу между диагностикой и правкой. Безопасность из `global/AGENTS.md` всегда главнее — в роли такие места нужно явно оговаривать.
 5. **Убирайте языковой дрейф на всех слоях.**
@@ -133,6 +141,8 @@ agent-instructions/
 ---
 
 ## Источники и ориентиры
+
+- Anthropic: [Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) и [Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) — подсказки по событиям, целевой поиск и передача состояния.
 
 - [ASD-STE100 (Simplified Technical English)](https://smartsquare.dev/ai/ai-content/596-asd-ste100-ponyatnye-instruktsii-iskusstvennomu-intellektu.html), [`Diátaxis`](https://diataxis.fr), [`Wikipedia:Signs of AI writing`](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) и [`blader/humanizer`](https://github.com/blader/humanizer) — атомарные шаги процедур, единство терминов `verbatim`, разделение жанров и вычистка нейросетевых речевых штампов.
 - [Николай Шейко — «Агентный сетап на осень 2026: мой топ ошибок и лайфхаков»](https://grably.tech/library/ai-dev-live-26/#slide=1) — обработка голосовой диктовки, чтение больших логов с целевого среза, недоверие к прогону с `0 selected` тестов и проверка замечаний ревьюера по фактам.

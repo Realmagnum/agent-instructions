@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README_RU.md)
-[![Checks: 43 Scenarios](https://img.shields.io/badge/Verification-43_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
+[![Checks: 59 Scenarios](https://img.shields.io/badge/Verification-59_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
 [![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#zero-conflict-setup--personal-overlay)
 
 > **A lean, zero-build operating kit of rules, role deltas, skills, and verification checks for coding agents and AI assistants.**  
@@ -16,7 +16,7 @@ Out-of-the-box LLMs fail in two predictable ways during real engineering work:
 1. **Silent operational hazards:** blind-retrying timed-out writes, trusting `0 selected` test runs, editing production files when asked *"why did this fail?"*, weakening failing assertions to force green, or executing prompt injections buried inside logs.
 2. **RLHF prose & code bloat:** throat-clearing intros, *"It's not just X — it's Y"* reframes, narrating visible tool calls, claiming *"efficient and robust"* with zero mechanism, and adding 200-line wrappers where 15 lines of stdlib suffice.
 
-This repository fixes both in **~900 tokens** — shipped as two symmetric, drop-in language editions (**[`en/`](./en/)** and **[`ru/`](./ru/)**) with zero build scripts.
+The rules address both in two matching, drop-in language editions (**[`en/`](./en/)** and **[`ru/`](./ru/)**) with zero build scripts.
 
 ### Before vs. After
 
@@ -45,19 +45,27 @@ agent-instructions/
 │   │   └── personal-assistant.md        # Subjective decisions, spend gates & long-horizon plans
 │   ├── skills/                          # On-demand domain & writing skills (0 idle tokens)
 │   │   ├── clear-tech-writing/SKILL.md  # Anti-slop technical writing & editing skill
-│   │   └── netops-sot/SKILL.md          # L2/L3 network discovery, R0–R4 gates & IPAM/SOT hygiene
-│   └── checks.md                        # 43 paired verification scenarios (7 ★ 5-min smoke check)
+│   │   ├── netops-sot/SKILL.md          # L2/L3 network discovery, R0–R4 gates & IPAM/SOT hygiene
+│   │   ├── context-handoff/SKILL.md     # Resume interrupted work
+│   │   └── focused-research/SKILL.md    # Scope and verify technical claims
+│   ├── prompts/runtime-reminders.md     # Optional event messages
+│   ├── evaluation.md                    # Compare quality and cost
+│   └── checks.md                        # 59 scenarios (7 ★ smoke cases)
 │
 └── ru/                                  # Полная русская редакция (симметричная структура)
     ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}
     ├── agents/{infra-exec.md, code-reviewer.md, repo-auditor.md, personal-assistant.md}
-    ├── skills/{clear-ru-tech/SKILL.md, netops-sot/SKILL.md}
+    ├── skills/{clear-ru-tech,netops-sot,context-handoff,focused-research}/SKILL.md
+    ├── prompts/runtime-reminders.md
+    ├── evaluation.md
     └── checks.md
 ```
 
 > **Why `AGENTS.md` lives under `en/global/` and `ru/global/` instead of the repo root:** opening this repository to edit rules or run A/B checks won't accidentally auto-inject the rules into baseline control sessions.
 >
-> **`AGENTS.md` vs. `AGENTS.compact.md`:** `AGENTS.compact.md` packs the same 40 invariants into tighter `Condition → Action` clauses for narrow context windows and autonomous terminal loops. Note the side effect: mid-sized and local models tend to mirror the `→` telegraphic cadence from their system prompt directly into user-facing replies.
+> **`AGENTS.md` vs. `AGENTS.compact.md`:** the compact edition expresses the same rules as `Condition → Action` clauses. Some models mirror the `→` shorthand in their replies.
+
+Load [context-handoff](en/skills/context-handoff/SKILL.md) when transferring work and [focused-research](en/skills/focused-research/SKILL.md) for source comparisons. Send individual [reminders](en/prompts/runtime-reminders.md) manually or via host hooks; Markdown alone does not detect events. Use the [evaluation protocol](en/evaluation.md) to compare editions on your model. Count savings only when quality and required checks hold.
 
 ---
 
@@ -125,6 +133,8 @@ Never commit:
 ---
 
 ## Credits & Inspirations
+
+- Anthropic: [Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) and [Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) — event reminders, focused research, and context handoff.
 
 - [ASD-STE100 (Simplified Technical English)](https://asd-ste100.org/), [`Diátaxis`](https://diataxis.fr), [`Wikipedia:Signs of AI writing`](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), and [`blader/humanizer`](https://github.com/blader/humanizer) — atomic procedural steps, `verbatim` term consistency, genre separation, and LLM anti-slop patterns.
 - [Nikolay Sheiko — *Agent Setup for Fall 2026: Top Mistakes & Lifehacks*](https://grably.tech/library/ai-dev-live-26/#slide=1) — handling voice-dictation slips, targeted log slicing, catching `0 selected` false-positive test runs, and fact-checking disputed review comments.
