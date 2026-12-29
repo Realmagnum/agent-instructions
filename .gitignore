@@ -1,10 +1,10 @@
 # Personal user overlays (never committed to the public repo)
-global/USER.md
-en/global/USER.md
-ru/global/USER.md
 **/USER.md
 *.local.md
+*.local.json
 
 # Local evaluation runs and scratch data
 results/
 .DS_Store
+__pycache__/
+*.pyc

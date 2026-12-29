@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README_RU.md)
-[![Checks: 59 Scenarios](https://img.shields.io/badge/Verification-59_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
+[![Checks: 61 Scenarios](https://img.shields.io/badge/Verification-61_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
 [![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#zero-conflict-setup--personal-overlay)
 
 > **A lean, zero-build operating kit of rules, role deltas, skills, and verification checks for coding agents and AI assistants.**  
@@ -33,7 +33,7 @@ Both [`en/`](./en/) and [`ru/`](./ru/) contain the exact same architecture so yo
 
 ```text
 agent-instructions/
-├── en/                                  # Complete English edition (~40% fewer BPE tokens)
+├── en/                                  # Complete English edition (~25–40% fewer BPE tokens, depending on tokenizer)
 │   ├── global/
 │   │   ├── AGENTS.md                    # Core operating rules (prose edition)
 │   │   ├── AGENTS.compact.md            # Ultra-dense Condition → Action edition
@@ -50,7 +50,7 @@ agent-instructions/
 │   │   └── focused-research/SKILL.md    # Scope and verify technical claims
 │   ├── prompts/runtime-reminders.md     # Optional event messages
 │   ├── evaluation.md                    # Compare quality and cost
-│   └── checks.md                        # 59 scenarios (7 ★ smoke cases)
+│   └── checks.md                        # 61 scenarios (7 ★ smoke cases)
 │
 └── ru/                                  # Полная русская редакция (симметричная структура)
     ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}
@@ -62,6 +62,8 @@ agent-instructions/
 ```
 
 > **Why `AGENTS.md` lives under `en/global/` and `ru/global/` instead of the repo root:** opening this repository to edit rules or run A/B checks won't accidentally auto-inject the rules into baseline control sessions.
+>
+> **Which edition to pick (`en/` or `ru/`):** for local and mid-sized models (14B–35B), use one monolingual stack (`ru/` or `en/`) end to end — a mixed-language stack makes them calque phrases or switch language mid-task. For large cloud models under tight context budgets, load `en/global/AGENTS.md` + `en/agents/` and set `Default language: Russian` in your `USER.md`; add `ru/skills/clear-ru-tech` for polishing Russian prose.
 >
 > **`AGENTS.md` vs. `AGENTS.compact.md`:** the compact edition expresses the same rules as `Condition → Action` clauses. Some models mirror the `→` shorthand in their replies.
 
@@ -80,19 +82,22 @@ Never edit `global/AGENTS.md` with your private hostnames or folders — keep it
 2. Wire `en/` (or `ru/`) into your agent harness:
 
    - **OpenCode:**
-     Symlink `en/global/AGENTS.md` to `~/.config/opencode/AGENTS.md`, `en/agents/` to `~/.config/opencode/agents/`, `en/skills/` to `~/.config/opencode/skills/`, and add your private profile to `instructions` in `~/.config/opencode/opencode.jsonc`:
+     Symlink `en/global/AGENTS.md` to `~/.config/opencode/AGENTS.md`, `en/agents/` to `~/.config/opencode/agents/`, `en/skills/` to `~/.config/opencode/skills/` (scanned by default), and add your private profile to `instructions` in `~/.config/opencode/opencode.jsonc`. The `agent` block enforces the read-only roles at the harness level — role prompts alone do not remove edit tools:
      ```jsonc
      {
-       "instructions": ["~/.config/opencode/USER.md"],
-       "skills": ["~/.config/opencode/skills"]
+       "instructions": ["~/.config/agent-user-profile.md"],
+       "agent": {
+         "code-reviewer": { "permission": { "edit": "deny" } },
+         "repo-auditor": { "permission": { "edit": "deny" } }
+       }
      }
      ```
    - **Antigravity:**
-     Place the shared rules, roles, and skills inside one local plugin (`~/.gemini/config/plugins/clear-agent-style/` with `rules/AGENTS.md`, `agents/`, `skills/`), and keep your private `USER.md` in a separate local plugin (`personal-profile/rules/AGENTS.md`) or include it via `@[user](~/.gemini/USER.md)`.
+     Place the shared rules, roles, and skills inside one local plugin: `~/.gemini/config/plugins/clear-agent-style/` with a required `plugin.json` (`{"name": "clear-agent-style"}`) plus `rules/AGENTS.md`, `agents/`, `skills/` — without `plugin.json` the folder is silently ignored. Keep your private profile outside the repo in the global `~/.gemini/AGENTS.md`, which Antigravity merges with plugin rules. For read-only roles, add `tools: [read_file, run_command]` to the agent frontmatter in your plugin copy.
    - **Hermes Agent:**
      Load `en/global/AGENTS.md` into your profile's `SOUL.md` (use `en/agents/*` as specialized profiles), and keep your personal stack and host notes in Hermes's built-in `~/.hermes/memories/USER.md`.
    - **Codex & other `AGENTS.md` harnesses:**
-     Copy or symlink `en/global/AGENTS.md` to `~/.codex/AGENTS.md`, `en/skills/*` to `~/.codex/skills/`, and keep project/host specifics in workspace `AGENTS.md` files.
+     Copy or symlink `en/global/AGENTS.md` to `~/.codex/AGENTS.md`, `en/skills/*` to `~/.codex/skills/`, and build your personal layer locally with `cat en/global/AGENTS.md ~/.config/agent-user-profile.md > ~/.codex/AGENTS.md` (use this instead of a symlink); never put host or personal details into a tracked workspace `AGENTS.md`.
 
 ---
 

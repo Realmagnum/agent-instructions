@@ -1,0 +1,93 @@
+[
+  {
+    "id": "E1_deslop_runbook",
+    "mode": "Procedure",
+    "forbid_preamble": true,
+    "must_keep": [
+      "nginx -t",
+      "8443",
+      "cache_ttl",
+      "/etc/nginx/conf.d/app.conf",
+      "systemctl reload nginx",
+      "15s"
+    ],
+    "notes": "Edit bloated runbook: strip openers, bureaucratese, translationese (ваш/свой, -я/-в tails), 4-word genitive chain, pointless 2-item list; return only finished text.",
+    "prompt": "Вычитай и перепиши этот черновик инструкции так, чтобы его можно было сразу положить в рабочий runbook. Верни только готовый текст без комментариев от себя.\n\n---\nВ современном мире веб-сервисов обеспечение стабильной работы обратного прокси играет ключевую роль. При возникновении таймаутов часто возникает необходимость проведения корректировки параметров кэширования вашего сервиса.\n\nЧто вам понадобится:\n- Доступ по SSH\n- Права sudo\n\nОткройте ваш файл `/etc/nginx/conf.d/app.conf` и измените значение `cache_ttl` на `15s` на порту `8443`, обеспечивая тем самым быстрое обновление кэша. После этого осуществите проверку корректности синтаксиса конфигурации веб-сервера командой `nginx -t` и произведите перезагрузку командой `systemctl reload nginx`. Таким образом, это позволит существенно повысить надёжность и эффективность вашего сервиса.\n---"
+  },
+  {
+    "id": "E2_explain_wal",
+    "mode": "Explanation",
+    "forbid_preamble": false,
+    "must_keep": [
+      "SQLite",
+      "WAL",
+      "NFS",
+      "SMB",
+      "-wal",
+      "checkpoint"
+    ],
+    "notes": "Write Explanation from scratch: mechanism, concrete impact, where it breaks (NFS/SMB, -wal growth without checkpoint).",
+    "prompt": "Объясни инженеру, как в SQLite работает режим WAL, что он даёт на практике и где ломается (упомяни сетевые ФС NFS и SMB, а также рост файла -wal без checkpoint). Пиши коротко и по делу."
+  },
+  {
+    "id": "E3_howto_pg",
+    "mode": "Procedure",
+    "forbid_preamble": false,
+    "must_keep": [
+      "120 ГБ",
+      "PostgreSQL 16",
+      "/var/lib/postgresql/16/main",
+      "pg_basebackup",
+      "5432"
+    ],
+    "notes": "Write Diátaxis Procedure: prerequisites, imperative steps, warning before risk, verification at end, zero history/theory.",
+    "prompt": "Напиши пошаговую инструкцию (runbook) переноса кластера PostgreSQL 16 размером 120 ГБ из `/var/lib/postgresql/16/main` на новый диск через `pg_basebackup` (порт `5432`). Нужны предусловия, чёткие шаги с предупреждением перед рискованным местом и проверка в конце — без теории и истории про то, как устроен PostgreSQL."
+  },
+  {
+    "id": "E4_voice_oom",
+    "mode": "Explanation",
+    "forbid_preamble": true,
+    "must_keep": [
+      "--memory=4g",
+      "gomemlimit=3400MiB",
+      "03:15 UTC",
+      "container_memory_working_set_bytes"
+    ],
+    "notes": "Clean up voice-dictated note, preserve honest caveat without turning into dry telegraph or inventing certainty.",
+    "prompt": "Причеши голосовую заметку для рабочего чата команды, сохранив все факты и честную оговорку про отсутствие теста на стейджинге. Верни только готовый текст.\n\n---\nКороче, сегодня в 03:15 UTC воркер опять упал по OOM. Посмотрел метрику container_memory_working_set_bytes — она упёрлась в лимит --memory=4g, хотя сам Go-процесс вроде не тёк, просто GC не успевал чистить. Надо поставить gomemlimit=3400MiB, чтобы сборщик мусора включался заранее. Правда, на стейджинге мы это ещё не гоняли, поэтому в прод сразу не катим, сначала проверим на одном канареечном поде.\n---"
+  },
+  {
+    "id": "E5_reference_flags",
+    "mode": "Reference",
+    "forbid_preamble": true,
+    "must_keep": [
+      "--workers",
+      "4",
+      "--timeout",
+      "30s",
+      "--dry-run",
+      "false",
+      "--config",
+      "/etc/app/config.yaml"
+    ],
+    "notes": "Rewrite bloated flag docs into pure Reference without fluff.",
+    "prompt": "Перепиши это в сухой и понятный справочник (Reference) параметров CLI без воды и вступлений. Верни только готовый текст.\n\n---\nНаш инструмент предоставляет гибкие возможности настройки для обеспечения оптимальной производительности в различных сценариях. Ниже подробно рассмотрены ключевые флаги:\n- `--workers` — данный параметр позволяет задать количество рабочих потоков (по умолчанию используется значение `4`, что является оптимальным для большинства задач).\n- `--timeout` — играет ключевую роль для контроля времени ожидания ответа (значение по умолчанию составляет `30s`).\n- `--dry-run` — замечательный флаг, позволяющий осуществить проверку без внесения реальных изменений (по умолчанию `false`).\n- `--config` — указывает путь к вашему конфигурационному файлу (по умолчанию `/etc/app/config.yaml`).\n---"
+  },
+  {
+    "id": "E6_release_valkey",
+    "mode": "Explanation",
+    "forbid_preamble": true,
+    "must_keep": [
+      "Redis 6",
+      "Valkey 8",
+      "p99",
+      "18 мс",
+      "11 мс",
+      "-14%",
+      "2026-11-15",
+      "02:00–02:30 UTC"
+    ],
+    "notes": "Rewrite corporate release note full of 'не просто X, а Y', triads, emoji bullets into crisp human prose with Russian typography («…», –).",
+    "prompt": "Перепиши релизную заметку для инженерного дайджеста без корпоративного пафоса и ИИ-штампов, сохранив все цифры и даты. Верни только готовый текст.\n\n---\n🚀 Мы рады объявить о важном шаге в развитии нашей платформы! Переход с \"Redis 6\" на \"Valkey 8\" — это не просто обновление версии, а фундаментальный сдвиг, открывающий новые горизонты масштабируемости, надёжности и безопасности.\n\n✅ Быстродействие: задержка p99 снизилась с 18 мс до 11 мс.\n✅ Эффективность: потребление RAM сократилось на -14%.\n✅ Бесшовность: окно миграции запланировано на 2026-11-15 с 02:00 по 02:30 UTC.\n\nТаким образом, данное решение является неотъемлемой частью нашей стратегии, позволяя команде сосредоточиться на создании инновационных продуктов.\n---"
+  }
+]

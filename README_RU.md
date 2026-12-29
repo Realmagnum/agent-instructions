@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README.md)
-[![Проверки: 59 кейсов](https://img.shields.io/badge/Проверки-59_кейсов_(7_%E2%98%85_Smoke)-success.svg)](./ru/checks.md)
+[![Проверки: 61 кейс](https://img.shields.io/badge/Проверки-61_кейс_(7_%E2%98%85_Smoke)-success.svg)](./ru/checks.md)
 [![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#как-подключить-и-добавить-личный-контекст-в-своём-агенте)
 
 > **Компактный набор правил, ролей, навыков и проверочных кейсов для кодинг-агентов и AI-ассистентов без скриптов сборки.**  
@@ -50,9 +50,9 @@ agent-instructions/
 │   │   └── focused-research/SKILL.md    # Поиск и проверка технических сведений
 │   ├── prompts/runtime-reminders.md     # Подсказки по событиям
 │   ├── evaluation.md                    # Сравнение качества и затрат
-│   └── checks.md                        # 59 кейсов (7 со знаком ★ для smoke-теста)
+│   └── checks.md                        # 61 кейс (7 со знаком ★ для smoke-теста)
 │
-└── en/                                  # Полная английская редакция (~на 40% компактнее в BPE-токенах)
+└── en/                                  # Полная английская редакция (~на 25–40% компактнее в BPE-токенах, зависит от токенайзера)
     ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}
     ├── agents/{infra-exec.md, code-reviewer.md, repo-auditor.md, personal-assistant.md}
     ├── skills/{clear-tech-writing,netops-sot,context-handoff,focused-research}/SKILL.md
@@ -63,7 +63,7 @@ agent-instructions/
 
 > **Какую редакцию выбрать (`ru/` или `en/`):**
 > - **Для локальных и средних моделей (14B–35B)** берите моноязычный стек **`ru/`** целиком — когда базовый промпт, роли и навыки написаны на чистом русском без англоязычных вкраплений, модель не срывается на английский и не тащит в ответы кальки (*«верифицировал мутацию»*).
-> - **Для крупных облачных моделей при жёсткой экономии контекста** можно подключить английский **`en/global/AGENTS.md`** + **`en/agents/`** (латиница весит почти вдвое меньше байт и ~на 35–45% меньше BPE-токенов, чем кириллица), указав в своём локальном `USER.md`: `Default language: Russian`, а для вычитки русских статей добавить скилл `ru/skills/clear-ru-tech`.
+> - **Для крупных облачных моделей при жёсткой экономии контекста** можно подключить английский **`en/global/AGENTS.md`** + **`en/agents/`** (латиница весит почти вдвое меньше байт и ~на 25–40% меньше BPE-токенов, чем кириллица), указав в своём локальном `USER.md`: `Default language: Russian`, а для вычитки русских статей добавить скилл `ru/skills/clear-ru-tech`.
 > - **`AGENTS.md` против `AGENTS.compact.md`:** компактная версия записана в виде `Условие → Действие` для узких контекстных окон и автономных циклов, но учитывайте особенность — средние модели часто начинают копировать стрелки `→` и рубленый ритм из системного промпта прямо в ответы человеку.
 
 ---
@@ -81,19 +81,22 @@ agent-instructions/
 2. Подключите выбранную языковую папку (`ru/` или `en/`) и личный профиль штатным способом вашей среды:
 
    - **OpenCode:**
-     Симлинкните `ru/global/AGENTS.md` в `~/.config/opencode/AGENTS.md`, роли из `ru/agents/` — в `~/.config/opencode/agents/`, навыки из `ru/skills/` — в `~/.config/opencode/skills/`, а личный профиль укажите в `instructions` внутри `~/.config/opencode/opencode.jsonc`:
+     Симлинкните `ru/global/AGENTS.md` в `~/.config/opencode/AGENTS.md`, роли из `ru/agents/` — в `~/.config/opencode/agents/`, навыки из `ru/skills/` — в `~/.config/opencode/skills/` (эта папка сканируется по умолчанию), а личный профиль укажите в `instructions` внутри `~/.config/opencode/opencode.jsonc`. Блок `agent` запрещает правки на уровне харнесса: одного текста роли мало, инструменты записи у неё остаются:
      ```jsonc
      {
-       "instructions": ["~/.config/opencode/USER.md"],
-       "skills": ["~/.config/opencode/skills"]
+       "instructions": ["~/.config/agent-user-profile.md"],
+       "agent": {
+         "code-reviewer": { "permission": { "edit": "deny" } },
+         "repo-auditor": { "permission": { "edit": "deny" } }
+       }
      }
      ```
    - **Antigravity:**
-     Держите общие правила, роли и скиллы в одном локальном плагине (`~/.gemini/config/plugins/clear-ru-style/` с подпапками `rules/AGENTS.md`, `agents/`, `skills/`), а личный профиль — во втором локальном плагине `personal-profile/rules/AGENTS.md` либо через директиву `@[user](~/.gemini/USER.md)`.
+     Держите общие правила, роли и скиллы в одном локальном плагине: `~/.gemini/config/plugins/clear-ru-style/` с обязательным `plugin.json` (`{"name": "clear-ru-style"}`) и подпапками `rules/AGENTS.md`, `agents/`, `skills/` — без `plugin.json` папка молча игнорируется. Личный профиль держите вне репозитория в глобальном `~/.gemini/AGENTS.md`: Antigravity объединяет его с правилами плагинов. Для read-only ролей добавьте в frontmatter агента в копии плагина `tools: [read_file, run_command]`.
    - **Hermes Agent:**
      Положите `ru/global/AGENTS.md` в `SOUL.md` профиля (роли из `ru/agents/` удобно использовать как отдельные профили), а личный контекст — в штатный `~/.hermes/memories/USER.md`.
    - **Codex и другие среды со стандартом `AGENTS.md`:**
-     Положите базу в глобальный `~/.codex/AGENTS.md`, навыки — в `~/.codex/skills/`, а частные соглашения — в проектные `AGENTS.md` рабочих каталогов.
+     Соберите глобальный файл командой `cat ru/global/AGENTS.md ~/.config/agent-user-profile.md > ~/.codex/AGENTS.md` (вместо симлинка), навыки положите в `~/.codex/skills/`; хосты и личные данные не кладите в отслеживаемые проектные `AGENTS.md`.
 
 ---
 

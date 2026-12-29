@@ -1,0 +1,9 @@
+{
+  "tiers": [
+    ["ultra_light", "local-or-fast-provider", "small-35b-model"],
+    ["light", "cloud-provider", "light-model"],
+    ["medium", "cloud-provider", "medium-model"],
+    ["frontier", "cloud-provider", "frontier-model"]
+  ],
+  "judge": ["cloud-provider", "judge-model"]
+}
