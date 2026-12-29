@@ -98,6 +98,12 @@ agent-instructions/
    - **Codex и другие среды со стандартом `AGENTS.md`:**
      Соберите глобальный файл командой `cat ru/global/AGENTS.md ~/.config/agent-user-profile.md > ~/.codex/AGENTS.md` (вместо симлинка), навыки положите в `~/.codex/skills/`; хосты и личные данные не кладите в отслеживаемые проектные `AGENTS.md`.
 
+### Бюджет контекста и кэш префикса
+
+- **Выбирайте CLI вместо upfront MCP, где есть CLI:** `gh`, `docker`, `kubectl` и `playwright` стоят `0` токенов в префиксе, тогда как пачка MCP-схем съедает 20–55k токенов на каждом шаге и ухудшает выбор инструмента после 30–50 тулов (если харнесс поддерживает отложенную загрузку MCP — включайте её).
+- **Не ломайте prompt cache посреди сессии:** фиксируйте модель и уровень effort на старте, не дёргайте MCP-плагины и не запускайте `compact` без нужды — на естественных границах этапа используйте [`context-handoff`](ru/skills/context-handoff/SKILL.md).
+- **Считайте полный логический ввод на решённую задачу** (`uncached + cache_write + cache_read`), а не только денежную скидку кэша, по [протоколу оценки](ru/evaluation.md).
+
 ---
 
 ## Как дистиллировать чужие промпты и адаптировать их сюда
@@ -150,6 +156,7 @@ agent-instructions/
 - [ASD-STE100 (Simplified Technical English)](https://smartsquare.dev/ai/ai-content/596-asd-ste100-ponyatnye-instruktsii-iskusstvennomu-intellektu.html), [`Diátaxis`](https://diataxis.fr), [`Wikipedia:Signs of AI writing`](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) и [`blader/humanizer`](https://github.com/blader/humanizer) — атомарные шаги процедур, единство терминов `verbatim`, разделение жанров и вычистка нейросетевых речевых штампов.
 - [Николай Шейко — «Агентный сетап на осень 2026: мой топ ошибок и лайфхаков»](https://grably.tech/library/ai-dev-live-26/#slide=1) — обработка голосовой диктовки, чтение больших логов с целевого среза, недоверие к прогону с `0 selected` тестов и проверка замечаний ревьюера по фактам.
 - [`multica-ai/andrej-karpathy-skills`](https://github.com/multica-ai/andrej-karpathy-skills) и [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) — лестница переиспользования кода без лишних зависимостей, хирургическая уборка только своих сирот, обновление всех `callers`, проверка под реальную нагрузку и конвенция меток `shortcut:`.
+- [TestDino — *Harness Overhead Benchmark*](https://testdino.com/blog/harness-overhead-benchmark) — замеры базового налога префикса на 11 агентах, CLI против upfront MCP-схем и честный учёт prompt caching.
 
 ## Лицензия
 
