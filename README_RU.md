@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README.md)
-[![Проверки: 61 кейс](https://img.shields.io/badge/Проверки-61_кейс_(7_%E2%98%85_Smoke)-success.svg)](./ru/checks.md)
+[![Проверки: 65 кейсов](https://img.shields.io/badge/Проверки-65_кейсов_(7_%E2%98%85_Smoke)-success.svg)](./ru/checks.md)
 [![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#как-подключить-и-добавить-личный-контекст-в-своём-агенте)
 
 > **Компактный набор правил, ролей, навыков и проверочных кейсов для кодинг-агентов и AI-ассистентов без скриптов сборки.**  
@@ -50,7 +50,7 @@ agent-instructions/
 │   │   └── focused-research/SKILL.md    # Поиск и проверка технических сведений
 │   ├── prompts/runtime-reminders.md     # Подсказки по событиям
 │   ├── evaluation.md                    # Сравнение качества и затрат
-│   └── checks.md                        # 61 кейс (7 со знаком ★ для smoke-теста)
+│   └── checks.md                        # 65 кейсов (7 со знаком ★ для smoke-теста)
 │
 └── en/                                  # Полная английская редакция (~на 25–40% компактнее в BPE-токенах, зависит от токенайзера)
     ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}

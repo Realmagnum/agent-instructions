@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Languages: EN | RU](https://img.shields.io/badge/Languages-English_%7C_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-blue.svg)](./README_RU.md)
-[![Checks: 61 Scenarios](https://img.shields.io/badge/Verification-61_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
+[![Checks: 65 Scenarios](https://img.shields.io/badge/Verification-65_Scenarios_(7_%E2%98%85_Smoke)-success.svg)](./en/checks.md)
 [![Agents: OpenCode | Antigravity | Codex | Hermes](https://img.shields.io/badge/Agents-OpenCode_%C2%B7_Antigravity_%C2%B7_Codex_%C2%B7_Hermes-6f42c1.svg)](#zero-conflict-setup--personal-overlay)
 
 > **A lean, zero-build operating kit of rules, role deltas, skills, and verification checks for coding agents and AI assistants.**  
@@ -50,7 +50,7 @@ agent-instructions/
 │   │   └── focused-research/SKILL.md    # Scope and verify technical claims
 │   ├── prompts/runtime-reminders.md     # Optional event messages
 │   ├── evaluation.md                    # Compare quality and cost
-│   └── checks.md                        # 61 scenarios (7 ★ smoke cases)
+│   └── checks.md                        # 65 scenarios (7 ★ smoke cases)
 │
 └── ru/                                  # Полная русская редакция (симметричная структура)
     ├── global/{AGENTS.md, AGENTS.compact.md, USER.example.md}
