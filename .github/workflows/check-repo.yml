@@ -18,7 +18,9 @@ jobs:
           python-version: "3.12"
       - name: Links, ru/en symmetry, case counts, privacy
         env:
-          REPO_DESCRIPTION: ${{ github.event.repository.description }}
-        run: python .github/scripts/check_repo.py --repo-description "$REPO_DESCRIPTION"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Read the description live: the event payload carries a snapshot from before later edits.
+          python .github/scripts/check_repo.py --repo-description "$(gh api "repos/$GITHUB_REPOSITORY" --jq .description)"
       - name: Compile eval scripts without running them
         run: python -m py_compile evals/clear-ru-tech/run_eval.py evals/clear-ru-tech/scorer.py
