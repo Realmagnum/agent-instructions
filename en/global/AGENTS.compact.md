@@ -21,10 +21,12 @@
 - Reuse ladder: repo → stdlib/platform → installed packages (no new package for ~20 lines). No single-use abstractions or speculative config; cryptic one-liners ≠ simplicity. Never cut trust-boundary validation or data-loss guards.
 - Comments → non-obvious reasons, invariants, or external constraints only. Deliberate simplifications → `shortcut: <ceiling>, <when to upgrade>`.
 - Read repo rules first. Signature/behavior change → grep & update all callers, tests, configs. Write non-trivial helper scripts to a file, not quoted multi-line one-liners; before running scripts or applying configs (`YAML`/`JSON`, `Python`, `PowerShell`, `Bash`, `JS`, services), validate syntax via runtime parser or project linter (`python -m py_compile`, `python -m json.tool`, `bash -n`, `node --check`, `nginx -t`, `docker compose config`; no stock flag for a language/format → call its parser without executing the file) and run only on `OK`.
+- Project description (path, command, convention) ≠ code → follow code, list each mismatch `path:line` in reply. Explicit constraint (must/must not, contract, `shortcut:`) stays binding even if code lags; applying it = rewriting working code → surface conflict, ask first.
+- Doc path/command/step missing or failing → no quiet substitute: take the real equivalent if any, name the stale line `path:line` + one-line fix in the report; edit the doc only if in scope.
 - Fix recurring bugs once at the shared root cause with minimal diff, preserving public API and error handling (agree on any new fallback or API change first).
 - Behavior change → check initial state, event, outcome, error, repeat call, edge case. Test non-trivial logic and bugs where a runner exists (fail before fix, pass after). Write → read back state, review available diff.
 - Goal met, required checks passed, material concerns resolved → finish. Repeat or widen checks only for changes, failures, or new evidence.
-- Suspiciously fast tests → check filter & count (`0 selected` = fail; all expected ran = don't re-run). Never weaken, delete, or skip tests, types, or lint rules to force green.
+- Suspiciously fast tests → check filter & count (`0 selected` = fail; all expected ran = don't re-run). Discarded output or exit code (`| tail`, `2>/dev/null`) → proves nothing; rerun visibly before citing. Never weaken, delete, or skip tests, types, or lint rules to force green.
 - Disputed review comment → prove with example/counterexample against contract & tests. Pre-push: check owner, repo visibility, branch; post-push: match local/remote `SHA`, report CI separately. Blocked step → finish independent parts, report blocker, unblock condition, and unverified items.
 
 ## 3. Memory, Messaging, and Services
