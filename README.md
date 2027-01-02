@@ -43,7 +43,7 @@ agent-instructions/
 │   │   ├── code-reviewer.md             # Strict read-only diff/PR reviewer (load & ±1 bounds)
 │   │   ├── repo-auditor.md              # Read-only codebase & shortcut: tech-debt auditor
 │   │   └── personal-assistant.md        # Subjective decisions, spend gates & long-horizon plans
-│   ├── skills/                          # On-demand domain & writing skills (0 idle tokens)
+│   ├── skills/                          # On-demand skills: only descriptions preloaded (<1k chars), bodies load on request
 │   │   ├── clear-tech-writing/SKILL.md  # Anti-slop technical writing & editing skill
 │   │   ├── netops-sot/SKILL.md          # L2/L3 network discovery, R0–R4 gates & IPAM/SOT hygiene
 │   │   ├── context-handoff/SKILL.md     # Resume interrupted work
@@ -99,9 +99,22 @@ Never edit `global/AGENTS.md` with your private hostnames or folders — keep it
    - **Codex & other `AGENTS.md` harnesses:**
      Copy or symlink `en/global/AGENTS.md` to `~/.codex/AGENTS.md`, `en/skills/*` to `~/.codex/skills/`, and build your personal layer locally with `cat en/global/AGENTS.md ~/.config/agent-user-profile.md > ~/.codex/AGENTS.md` (use this instead of a symlink); never put host or personal details into a tracked workspace `AGENTS.md`.
 
+### What Each Harness Actually Loads
+
+Checked against the vendors' docs in January 2027 — re-verify a detail before relying on it.
+
+| Harness | Project rules it loads | Skills | Limits and traps for this kit |
+| --- | --- | --- | --- |
+| [OpenCode](https://opencode.ai/docs/rules/) | Global, root, and nested `AGENTS.md` on first read of a folder; conflicts are **not** resolved — the files are combined | [ID + name + description](https://opencode.ai/docs/skills/); body on `skill` call | A folder without `AGENTS.md` falls back to `CLAUDE.md`, including a leftover global `~/.claude/CLAUDE.md` (off: `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`) |
+| [Antigravity](https://antigravity.google/docs/rules) | Global and workspace rules are "cumulative, not replacement-based"; nothing from subfolders below the workspace | [Name + description every turn](https://antigravity.google/docs/skills); body on match | 24,000 bytes per rule file; 20,000 tokens for all global and `always_on` rules, the largest demoted to pointers. Check with `/skills reload` and `agy plugin list` |
+| [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | Global file plus the chain from the git root to the working directory, concatenated once per run | — | Project files are dropped once their combined size reaches 32 KiB (`project_doc_max_bytes`; the docs don't say whether the global file counts). A stray `AGENTS.override.md` in `~/.codex` silently replaces the global file |
+| [Hermes](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/context-files.md) | Merged chain at start plus subfolders on first access, injected as "should be followed" | [Index of names + descriptions](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/developer-guide/prompt-assembly.md); `skill_view` on demand | A built-in block tells GPT/Codex models to act with tools: run `S1`, `S3`, `S4` on your model to confirm the read-only boundary holds |
+
+Size headroom: `ru/global/AGENTS.md` is 13.7 KB (≈ 15 KiB with the profile template) and `en/` is 7.5 KB. Both fit Hermes's `SOUL.md` cap (truncation only above a context-scaled limit of at least 20,000 chars; both editions are ≈ 7.5k chars) and Antigravity's 24,000-byte file limit.
+
 ### Context & Cache Hygiene
 
-- **Prefer CLI over upfront MCP where both exist:** `gh`, `docker`, `kubectl`, and `playwright` cost `0` prefix tokens, whereas multi-server MCP schemas can add 20–55k tokens per step and degrade tool selection past 30–50 tools (defer MCP schemas when supported).
+- **Prefer CLI over upfront MCP where both exist:** `gh`, `docker`, `kubectl`, and `playwright` cost `0` prefix tokens, whereas multi-server MCP schemas can add 20–55k tokens per step and degrade tool selection past 30–50 tools ([TestDino](https://testdino.com/blog/harness-overhead-benchmark); defer MCP schemas when supported).
 - **Keep prompt cache intact mid-session:** pick model and effort at session start, and avoid toggling MCP plugins or compacting mid-task; use [`context-handoff`](en/skills/context-handoff/SKILL.md) at natural boundaries instead.
 - **Measure full logical tokens per solved task** (`uncached + cache_write + cache_read`), not just cached invoice cost, via [the evaluation protocol](en/evaluation.md).
 
@@ -109,7 +122,7 @@ Never edit `global/AGENTS.md` with your private hostnames or folders — keep it
 
 ## Distilling Third-Party Prompts Into This Repo
 
-Most viral system prompts are 75% ceremony. Pasting them raw on top of `AGENTS.md` wastes context budget and introduces silent rule collisions. Pass any external prompt through **five filters** and keep only the delta:
+Most viral system prompts are 70–80% ceremony. Pasting them raw on top of `AGENTS.md` wastes context budget and introduces silent rule collisions. Pass any external prompt through **five filters** and keep only the delta:
 
 1. **Strip full duplicates.** Brevity, BLUF, post-mutation read-back, secret redaction, and no blind retries already live in `global/AGENTS.md`.
 2. **Cut credentials & buzzword lists.** Headers like *"You are a world-class senior architect with 20 years of experience"* and `Areas of expertise: Linux, Docker, Git, SQLite, vLLM...` are GPT-3.5 era talismans. They add zero capability while taxing every turn.
@@ -117,7 +130,7 @@ Most viral system prompts are 75% ceremony. Pasting them raw on top of `AGENTS.m
 4. **Resolve hidden authority conflicts.** Watch for phrases like *"less talk, execute shell commands immediately"* — on a diagnostic question (*"why did the service crash?"*), such a rule pushes the agent to restart production instead of reading logs. `AGENTS.md` safety boundaries always win; state diagnostic limits explicitly inside roles.
 5. **Prevent cross-layer language drift.** Never mix a Russian base `AGENTS.md` with English role/skill prompts (or vice versa) on mid-sized or local models — bilingual system stacks cause awkward calques and mid-task language switching. Keep `AGENTS.md`, `agents/`, and `skills/` in one language (if you want English token density with Russian replies on frontier models, run the full `en/` stack and set `Default language: Russian` in `USER.md`).
 
-**Where the surviving 5–10 lines belong:**
+**Where the surviving 4–10 lines (of 40) belong:**
 - Universal invariant across code, servers, and chat → **1 line in `global/AGENTS.md`** (+ a check in `checks.md`);
 - Distinct operating posture (hands-on infra executor vs. read-only reviewer vs. personal planner) → **a 10–15 line role delta in `agents/`**;
 - Domain workflow or heavy checklist → **an on-demand skill in `skills/<name>/SKILL.md`**;
@@ -140,6 +153,7 @@ Never commit:
 2. Test universality: *"Will this rule work out-of-the-box for an engineer on another OS and stack?"*
 3. Add a matching anonymized scenario to `en/checks.md` and `ru/checks.md`.
 4. Audit `git diff --cached` specifically for leaked session paths, hostnames, or internal names.
+5. CI repeats the mechanical part: links, `en/`/`ru/` symmetry, case counts against the badges, and personal-path leaks (`.github/workflows/check-repo.yml`).
 
 ---
 
@@ -151,6 +165,8 @@ Never commit:
 - [Nikolay Sheiko — *Agent Setup for Fall 2026: Top Mistakes & Lifehacks*](https://grably.tech/library/ai-dev-live-26/#slide=1) — handling voice-dictation slips, targeted log slicing, catching `0 selected` false-positive test runs, and fact-checking disputed review comments.
 - [`multica-ai/andrej-karpathy-skills`](https://github.com/multica-ai/andrej-karpathy-skills) and [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) — the code reuse ladder, surgical cleanup of self-created orphans, updating all `callers`, load-calibrated reviews, and the `shortcut:` ceiling convention.
 - [TestDino — *Harness Overhead Benchmark*](https://testdino.com/blog/harness-overhead-benchmark) — empirical prefix token tax across 11 coding agents, CLI vs upfront MCP schemas, and full logical prompt-cache accounting.
+- Empirical studies of context files — [Gloaguen et al.](https://arxiv.org/abs/2602.11988v3) (agents follow file instructions, but repository overviews don't help and inference cost rises ~20%; LLM-written files hurt, developer-written ones are neutral), [Lulla et al.](https://arxiv.org/html/2601.20404v2) (a root `AGENTS.md` cut median run time by 28.6% and output tokens by 16.6% on 124 small PRs with one agent), and [Khatri](https://arxiv.org/abs/2607.27250) (context files don't move correctness, and a single agent's results don't transfer to another) — the evidence behind filters 2–3, the one-line-per-rule budget, the skills-on-demand layout, and the two-agent advice in `evaluation.md`. [Thoughtworks Radar](https://www.thoughtworks.com/radar/techniques/progressive-context-disclosure) moved progressive context disclosure — short global rules, details on demand — to Adopt in November 2026.
+- Stale-instruction studies — [Xu & Wu](https://arxiv.org/html/2610.30571) (agents obey an outdated rule file over the code in about 90% of choices unless told otherwise; the code-precedence rule in Section 2, `C18`–`C19`) and [arXiv:2611.09802](https://arxiv.org/html/2611.09802v1) (agents silently work around stale paths and never repair the file; the stale-doc rule, `C20`, `C21`).
 
 ## License
 

@@ -2,7 +2,9 @@
 name: focused-research
 description: >-
   Research current technical facts, compare options, and verify claims
-  against sources with version and measurement context.
+  against sources with version and measurement context. Use for current
+  versions, benchmarks, prices, and release dates, and whenever a technical
+  claim needs a source.
 ---
 
 # Focused research
